@@ -5,7 +5,7 @@
     python agent.py table "Series A fintech startups in Germany that raised in 2026" --max-results 25 --max-usd 5 --verify
 
 ask     search, read the best pages for the passages that answer, search again for pages that would not open,
-        and write a Markdown brief where every claim carries its page. About $0.02 a question.
+        and write a Markdown brief where every claim carries its page. About $0.01 a question.
 report  SpecStream's research report: a written answer with a citation on each sentence. $0.10 to $1.00.
 table   Deep Search builds a table from the live web; --verify reads each row's pages again and marks the
         values a page still states. Never costs more than --max-usd.
@@ -58,7 +58,13 @@ def ask(question: str, pages: int = 6) -> str:
     stating = [p for p in evidence if value and value.lower() in (p.get("text") or "").lower()]
     lines = [f"# {question}", ""]
     if value:
-        mark = f"stated on {len({site(p['url']) for p in stating})} sites" if stating else "from the search engine's reading"
+        sites = len({site(p["url"]) for p in stating})
+        if sites >= 2:
+            mark = f"confirmed: stated on {sites} sites"
+        elif sites == 1:
+            mark = "stated on 1 site, not confirmed"
+        else:
+            mark = "from the search engine's reading, not confirmed"
         lines += [f"**Answer:** {value} ({mark}; first read at {answer.get('page', '')})", ""]
     lines += ["## Evidence", ""]
     for n, p in enumerate(evidence, 1):
