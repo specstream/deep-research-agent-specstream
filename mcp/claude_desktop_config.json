@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "specstream": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://api.specstream.ai/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+      "env": { "AUTH_HEADER": "Bearer your_specstream_key" }
+    }
+  }
+}
